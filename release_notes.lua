@@ -1,0 +1,3 @@
+-- Generated from CHANGELOG.md by Build-Release.ps1.
+local _, addon = ...
+addon.releaseHighlights = "Initial public beta release."

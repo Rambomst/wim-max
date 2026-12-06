@@ -86,6 +86,83 @@ local function updateTab(tab, padding, inset, y, force)
     end
 end
 
+-- WIM draws its 32-texel caps at 16 UI units. The face of the Max tab
+-- starts at texel 4 and ends before texel 125 of the 128-texel artwork.
+local faceLeft, faceRight = 4, 125
+local leftInset, rightInset = faceLeft / 2, (128 - faceRight) / 2
+local innerTop = 3.75
+local function updateSelectedEdge(tab, selected, pixel)
+    local line = tab.wimMaxSelectedLine
+    local left, right, middle = tab.sleft, tab.sright, tab.smiddle
+    if not selected then
+        if not line or not line:IsShown() then return end
+        line:Hide()
+        left:SetWidth(tab.left:GetWidth())
+        right:SetWidth(tab.right:GetWidth())
+        left:SetTexCoord(tab.left:GetTexCoord())
+        right:SetTexCoord(tab.right:GetTexCoord())
+        middle:ClearAllPoints()
+        middle:SetPoint("TOPLEFT", tab.left, "TOPRIGHT")
+        middle:SetPoint("BOTTOMRIGHT", tab.right, "BOTTOMLEFT")
+        return
+    end
+
+    if not line then
+        line = tab:CreateTexture(nil, "BORDER", nil, 1)
+        line:SetColorTexture(106/255, 96/255, 72/255, 1)
+        -- The inner rule starts at row 5 of the 32-texel art in a 24-unit tab.
+        line:SetPoint("TOPLEFT", tab, "TOPLEFT", leftInset, -innerTop)
+        line:SetPoint("TOPRIGHT", tab, "TOPRIGHT", -rightInset, -innerTop)
+        line:Hide()
+        tab.wimMaxSelectedLine = line
+    end
+    if not line:IsShown() then
+        left:SetWidth(leftInset)
+        right:SetWidth(rightInset)
+        left:SetTexCoord(0, faceLeft / 128, 0, 1)
+        right:SetTexCoord(faceRight / 128, 1, 0, 1)
+        middle:ClearAllPoints()
+        middle:SetPoint("TOPLEFT", tab, "TOPLEFT", leftInset, 0)
+        middle:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -rightInset, 0)
+    end
+    line:SetHeight(pixel)
+    line:Show()
+end
+
+local function updateTabEdge(tab, maxSkin, selected)
+    local bevel = tab.wimMaxBevel
+    local pixel = maxSkin and (PixelUtil and PixelUtil.GetPixelToUIUnitFactor() / tab:GetEffectiveScale() or 1)
+    updateSelectedEdge(tab, selected, pixel)
+    if not maxSkin then
+        if bevel then bevel:Hide() end
+        return
+    end
+
+    -- One continuous row between the rim and the face, in each state's own bronze.
+    if not bevel then
+        bevel = tab:CreateTexture(nil, "BORDER", nil, 1)
+        bevel:SetPoint("BOTTOMLEFT", tab, "TOPLEFT", leftInset, -innerTop)
+        bevel:SetPoint("BOTTOMRIGHT", tab, "TOPRIGHT", -rightInset, -innerTop)
+        tab.wimMaxBevel = bevel
+    end
+    if selected then
+        bevel:SetColorTexture(124/255, 102/255, 66/255, 1)
+    else
+        bevel:SetColorTexture(72/255, 65/255, 53/255, 1)
+    end
+    bevel:SetHeight(math.min(pixel, innerTop - 1.5))
+    bevel:Show()
+
+    -- WIM resets highlight anchors when applying a skin.
+    local highlight = tab:GetHighlightTexture()
+    if highlight then
+        local edge = selected and tab.wimMaxSelectedLine or bevel
+        highlight:ClearAllPoints()
+        highlight:SetPoint("TOPLEFT", edge, "BOTTOMLEFT")
+        highlight:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -rightInset, 1.5)
+    end
+end
+
 local zeroPadding = {0, 0, 0, 0}
 local function refresh(strip, force)
     local family = addon.SkinFamily()
@@ -95,7 +172,14 @@ local function refresh(strip, force)
     local inset = classic and 9 or 5
     local y = classic and -2 or 0
     for _, tab in ipairs(strip.tabs) do
-        if tab:IsShown() then updateTab(tab, family and ((style and style.padding) or zeroPadding), inset, y, force) end
+        if tab:IsShown() then
+            if force then
+                local maxSkin = family == "WIM Max"
+                local selected = maxSkin and tab.childObj == strip.selected.obj
+                updateTabEdge(tab, maxSkin, selected)
+            end
+            updateTab(tab, family and ((style and style.padding) or zeroPadding), inset, y, force)
+        end
     end
 end
 

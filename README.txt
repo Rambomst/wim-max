@@ -1,4 +1,4 @@
-WIM Max 1.0.0-beta.1 (r289)
+WIM Max 1.0.0-beta.2 (r312)
 Author: Nicola Farina (Angor)
 Supported client: WoW Forever only (Interface 16001)
 Tested with WIM 3.20.1. Newer versions of WIM may also work.
@@ -8,7 +8,7 @@ WIM Max is an extension for WoW Instant Messenger (WIM) that lets you keep impor
 Installation
 Install and enable WIM. With the game closed, extract this archive into
 _forever_/Interface/AddOns. WIM_Max/WIM_Max.toc should sit alongside the
-separate WIM addon folder. Start the game and type /wimmax.
+separate WIM addon folder. Type /wimmax to open settings or /wimmax whatsnew to browse the changelog.
 
 Choosing a skin
 A fresh installation selects WIM Max the first time WIM is available.

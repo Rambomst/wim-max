@@ -191,7 +191,7 @@ WIM.RegisterSkin({
         height = 24,
         gap = 2,
         points = {
-            {"BOTTOMLEFT", "window", "TOPLEFT", 34, -2},
+            {"BOTTOMLEFT", "window", "TOPLEFT", 18, -2},
             {"BOTTOMRIGHT", "window", "TOPRIGHT", -18, -2},
         },
         text = {
@@ -1117,6 +1117,7 @@ end
 -- WIM returns closed windows to a pool, including for the same whisper target.
 hooksecurefunc(WIM, "CallModuleFunction", function(event, window)
     if event ~= "OnWindowDestroyed" or not window then return end
+    window.wimMaxReplyUser, window.wimMaxReplyStatus = nil, nil
     if window.wimMaxResetUnread then window.wimMaxResetUnread() end
     if window.wimMaxClearUnreadRim then window.wimMaxClearUnreadRim() end
     if window.wimMaxPin then window.wimMaxPin:ResetConversation() end
@@ -1188,6 +1189,7 @@ local function headerMenu(window, pin)
     menu.parentWindow = window
     local panel = CreateFrame("Frame", nil, menu)
     menu.panel = panel
+    panel.parentWindow = window
     panel:EnableMouse(true)
     panel:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
     panel:SetScript("OnHide", function(self) self:UnregisterEvent("GLOBAL_MOUSE_DOWN") end)

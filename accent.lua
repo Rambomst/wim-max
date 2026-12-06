@@ -43,15 +43,20 @@ local function updateFocus(win, focused)
     layer:SetFrameLevel(math.max(box:GetFrameLevel(), widgets.Backdrop:GetFrameLevel()) + 1)
     layer:Show()
     local c = database().accent or bronze
+    -- In multiline mode only the text scrolls. Shade the whole input row.
+    local fillParent = win.wimMaxInputView or box
     for _, key in ipairs({"bl", "b", "br"}) do
         local tile = widgets.Backdrop[key]
         if tile then
             local fill = win.wimMaxFocusFills[key]
             if not fill then
-                fill = box:CreateTexture(nil, "BACKGROUND")
+                fill = fillParent:CreateTexture(nil, "BACKGROUND")
                 fill:SetAllPoints(tile)
                 fill:SetTexture(path .. "textbox_focus_fill.png")
                 win.wimMaxFocusFills[key] = fill
+            elseif fill:GetParent() ~= fillParent then
+                fill:SetParent(fillParent)
+                fill:SetAllPoints(tile)
             end
             fill:SetTexCoord(tile:GetTexCoord())
             fill:Show()
@@ -110,6 +115,7 @@ end
 -- A character whisper and a Battle.net whisper are separate WIM windows.
 -- Match the active game character before using Battle.net as a presence source.
 local characterGames = {}
+local offlineTitleFriends = {}
 local indexedAt
 local function characterKey(name, realm)
     if not name or name == "" then return end
@@ -119,11 +125,20 @@ local function characterKey(name, realm)
     return (base or name):lower() .. "@" .. realm:lower():gsub("[%s%-']", "")
 end
 
+-- Forever can give the same unqualified whisper target in the window and roster
+-- even when GetRealmName() is empty. Battle.net game sessions still need a realm.
+local function whisperKey(name)
+    if WIM.IsSecretValue and WIM.IsSecretValue(name) then return end
+    if type(name) ~= "string" or name == "" then return end
+    return characterKey(name, GetRealmName()) or name:lower()
+end
+
 local function friendGame(name)
     local now = math.floor(GetTime())
     if indexedAt ~= now then
         indexedAt = now
         wipe(characterGames)
+        wipe(offlineTitleFriends)
         for index = 1, BNGetNumFriends() do
             local account = C_BattleNet.GetFriendAccountInfo(index)
             local function record(game)
@@ -132,8 +147,25 @@ local function friendGame(name)
                 local key = characterKey(game.characterName, game.realmName)
                 if key then characterGames[key] = game end
             end
-            if account then
-                record(account.gameAccountInfo)
+            local primary = account and account.gameAccountInfo
+            if account and (account.isOnline == false or
+                (account.isOnline == nil and primary and primary.isOnline == false)) then
+                -- Forever can open a title friend as a character whisper.
+                -- A BattleTag or a custom display name is not a character identity.
+                local bnet = WIM.utils.bnet
+                local id = account.bnetAccountID
+                local target = bnet.GetBNTitleFriendTarget and bnet.GetBNTitleFriendTarget(id)
+                local key = whisperKey(target)
+                if not key and bnet.IsBNCharacterNamedFriend and bnet.IsBNCharacterNamedFriend(id) then
+                    local name = account.accountName
+                    if not (WIM.IsSecretValue and WIM.IsSecretValue(name)) and type(name) == "string" then
+                        key = characterKey(name, GetRealmName())
+                    end
+                end
+                if key then offlineTitleFriends[key] = true end
+            end
+            if account and account.isOnline ~= false then
+                record(primary)
                 if C_BattleNet.GetFriendNumGameAccounts and C_BattleNet.GetFriendGameAccountInfo then
                     for slot = 1, C_BattleNet.GetFriendNumGameAccounts(index) or 0 do
                         record(C_BattleNet.GetFriendGameAccountInfo(index, slot))
@@ -142,15 +174,37 @@ local function friendGame(name)
             end
         end
     end
-    return characterGames[characterKey(name, GetRealmName())]
+    local key = whisperKey(name)
+    return characterGames[key], offlineTitleFriends[key]
 end
+
+local function guildPresence(name)
+    if not name or not IsInGuild() then return end
+    local guild = WIM.lists and WIM.lists.guild
+    local index = guild and guild[Ambiguate(name, "none")]
+    if not index then return end
+
+    -- WIM caches the row number. A roster update can put another member there.
+    local member, _, _, _, _, _, _, _, online, flags, _, _, _, mobile = GetGuildRosterInfo(index)
+    if WIM.HasAnySecretValues and WIM.HasAnySecretValues(member, online, flags, mobile) then return end
+    if not member or mobile then return end
+    local key = whisperKey(name)
+    if not key or key ~= whisperKey(member) then return end
+    if online == false then return "offline" end
+    if online then
+        if flags == 1 then return "afk" end
+        if flags == 2 then return "dnd" end
+        return "online"
+    end
+end
+
 local function getPresence(win)
     if win.isBN then
         local id = win.bn and win.bn.id
         local info = id and C_BattleNet.GetAccountInfoByID(id)
         if info then
             local game = info.gameAccountInfo
-            if info.isOnline == false then return "offline" end
+            if info.isOnline == false or (info.isOnline == nil and game and game.isOnline == false) then return "offline" end
             local inWoW = game and game.isOnline and game.clientProgram == "WoW"
             if inWoW then
                 if game.isGameBusy then return "dnd", wowEdition(game.wowProjectID) end
@@ -160,28 +214,35 @@ local function getPresence(win)
             if info.isAFK then return "afk", "Battle.net" end
             if inWoW then return "online", wowEdition(game.wowProjectID) end
             if info.isOnline or (game and game.isOnline) then return "online", "Battle.net" end
-            if game and game.isOnline == false then return "offline" end
         end
         if win.online == false then return "offline" end
         return nil
     else
         local friend = win.theUser and C_FriendList and C_FriendList.GetFriendInfo and C_FriendList.GetFriendInfo(win.theUser)
+        if friend and friend.connected == false then
+            win.wimMaxReplyStatus = nil
+            return "offline"
+        end
         if friend and friend.connected then
             if friend.dnd then return "dnd" end
             if friend.afk then return "afk" end
             return "online"
         end
-        local game = friendGame(win.theUser)
+        local game, offline = friendGame(win.theUser)
         if game then
             if game.isGameBusy then return "dnd" end
             if game.isGameAFK then return "afk" end
             return "online"
         end
-        if friend then return "offline" end
-        if win.online == false then win.wimMaxReplyStatus = nil end
+        local status = guildPresence(win.theUser)
+        if not status and (offline or win.online == false) then status = "offline" end
+        if status then
+            if status == "offline" then win.wimMaxReplyStatus = nil end
+            return status
+        end
         if win.wimMaxReplyUser == win.theUser and win.wimMaxReplyStatus then return win.wimMaxReplyStatus end
     end
-    if win.online ~= nil then return win.online and "online" or "offline" end
+    -- WIM initializes a newly opened whisper to online, even before a reply.
 end
 
 local gameLabels = {online = "Online", afk = "AFK", dnd = "DND"}
@@ -280,10 +341,14 @@ local function updatePresence(win)
         if win.AddEventMessage then
             hooksecurefunc(win, "AddEventMessage", function(self, _, _, _, event, _, _, _, _, _, flags)
                 if self.isBN then return end
-                if event == "CHAT_MSG_AFK" or event == "CHAT_MSG_DND" or event == "CHAT_MSG_WHISPER" then
+                if event == "CHAT_MSG_WHISPER_INFORM" then
+                    if self.wimMaxReplyUser ~= self.theUser or not self.wimMaxReplyStatus then
+                        self.wimMaxReplyUser, self.wimMaxReplyStatus = self.theUser, "online"
+                    end
+                elseif event == "CHAT_MSG_AFK" or event == "CHAT_MSG_DND" or event == "CHAT_MSG_WHISPER" then
                     self.wimMaxReplyUser = self.theUser
                     self.wimMaxReplyStatus = (event == "CHAT_MSG_DND" or flags == "DND") and "dnd"
-                        or (event == "CHAT_MSG_AFK" or flags == "AFK") and "afk" or nil
+                        or (event == "CHAT_MSG_AFK" or flags == "AFK") and "afk" or "online"
                 end
             end)
         end

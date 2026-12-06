@@ -318,7 +318,7 @@ local betaText = beta:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 betaText:SetPoint("TOPLEFT", betaTitle, "BOTTOMLEFT", 0, -4)
 betaText:SetPoint("RIGHT", beta, "RIGHT", -9, 0)
 betaText:SetJustifyH("LEFT")
-betaText:SetText("WIM Max is in its beta testing phase. Thanks for your patience as we fine-tune it!\n\nIf you spot a bug, please open an issue on GitHub.")
+betaText:SetText("WIM Max is in its beta testing phase. Thanks for your patience and feedback!\n\nIf you spot a bug, please open an issue on GitHub.")
 
 local about = info.frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 about:SetText("About")
@@ -410,6 +410,22 @@ check(general, "showMinimap", "Show minimap button")
 check(general, "showWhatsNew", "Show What's New after updates")
 general:watch(addon.RefreshReleaseNotesControls)
 addon.RefreshNewsOptions = function() if general.panel:IsShown() then general:refresh() end end
+
+StaticPopupDialogs["WIMMAX_RESET_SETTINGS"] = {
+    text = "Restore all WIM Max settings to their defaults?",
+    button1 = "Reset",
+    button2 = CANCEL,
+    OnAccept = general.panel.OnDefault,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+}
+local resetSettings = CreateFrame("Button", nil, general.frame, "UIPanelButtonTemplate")
+resetSettings:SetText("Reset all settings")
+resetSettings:SetSize(math.ceil(resetSettings:GetFontString():GetStringWidth()) + 24, 22)
+general:section("Restore defaults")
+general:place(resetSettings, optionLeft, 28)
+resetSettings:SetScript("OnClick", function() StaticPopup_Show("WIMMAX_RESET_SETTINGS") end)
 
 local requirements = CreateFrame("Frame", nil, info.frame)
 requirements:SetWidth(1)

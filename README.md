@@ -2,9 +2,9 @@
 
 WIM Max is an independent addon for **WoW Forever** that expands the chat windows in WoW Instant Messenger (WIM). Switch conversations and the tabs show where new messages arrived and where you left a reply unfinished.
 
-**[Download the beta (.zip)](https://github.com/nicolafarina/wim-max/releases/download/v1.0.0-beta.1/WIM-Max-1.0.0-beta.1-r289.zip)** · [Release notes](https://github.com/nicolafarina/wim-max/releases/tag/v1.0.0-beta.1)
+**[Download the beta (.zip)](https://github.com/nicolafarina/wim-max/releases/download/v1.0.0-beta.2/WIM-Max-1.0.0-beta.2-r312.zip)** · [Release notes](https://github.com/nicolafarina/wim-max/releases/tag/v1.0.0-beta.2)
 
-Requires **WoW Instant Messenger**. Beta 1 was tested with **WIM 3.20.1** on WoW Forever (Interface 16001). [Get WIM on CurseForge](https://www.curseforge.com/wow/addons/wim-3)
+Requires **WoW Instant Messenger**. Beta 2 was tested with **WIM 3.20.1** on WoW Forever (Interface 16001). [Get WIM on CurseForge](https://www.curseforge.com/wow/addons/wim-3)
 
 ## Conversations and tabs
 
@@ -27,7 +27,7 @@ The tab indicators, pin, unread counter and session separators also work with **
 
 1. Install and enable WIM.
 2. With the game closed, extract the beta ZIP into `_forever_/Interface/AddOns/`. You should see `WIM_Max/WIM_Max.toc` alongside the separate `WIM` folder.
-3. Start the game and type **`/wimmax`** to open the settings.
+3. Start the game and type **`/wimmax`** to open the settings. Type **`/wimmax whatsnew`** to browse the changelog by version and publication date.
 
 A fresh installation selects the WIM Max skin. Use the skin selector in `/wimmax` to switch to Classic (Default, Blue, Green, Red or Yellow) or Modern (Default or Compact).
 

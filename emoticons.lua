@@ -3,6 +3,31 @@ if not addon.hasWIM then return end
 local art = "Interface\\AddOns\\" .. folder .. "\\Textures\\"
 local openPanel
 local inlineTokens = {}
+
+local pickerRank = {}
+for rank, token in ipairs({
+    -- First row: smile, grin, wink, tongue, frown, tears.
+    ":)", ":D", "{wink}", ":p", ":(", ":'(",
+    -- Other expressions.
+    ":]", ":*", "8)", "8|", "O.O", "':.", "O.o", "o_o", ":$", "{zipper}",
+    "{wasntme}", "{nervous}", "{mmm}", "{dull}", "{tired}", "{ouch}", ">:(",
+    "{angry}", "{evil}", "{devil}", "{angel}", "{ninja}", "{drunk}", "{puke}",
+    -- Hearts and affection, then gestures.
+    "{heart}", "(u)", "{rose}", "{hi}", "{yes}", "{no}", "{wait}", "{callme}",
+    "{flex}", "{rock}", "{flip}", "{butt}",
+    -- Food, drinks, objects and symbols.
+    "{eat}", "{coffee}", "{beer}", "{martini}", "{smoke}", "{phone}", "{money}", "{rain}", "{boom}",
+}) do
+    pickerRank[token] = rank
+end
+
+local function pickerOrder(left, right)
+    local leftRank = pickerRank[left] or math.huge
+    local rightRank = pickerRank[right] or math.huge
+    if leftRank == rightRank then return left < right end
+    return leftRank < rightRank
+end
+
 function addon.EmoticonMessageText(text)
     if not text:find("|T", 1, true) then return text end
     return (text:gsub("|T[^|]+|t", inlineTokens))
@@ -59,7 +84,7 @@ local function createPanel(button, box)
         hover:SetColorTexture(1, 0.81, 0.5, 0.19)
         cell:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText(self.token)
+            GameTooltip:SetText("Sent as " .. self.token)
             local aliases = {WIM.GetEmoteAlias(self.token)}
             table.sort(aliases)
             if #aliases > 0 then GameTooltip:AddLine(WIM.L["Also"] .. ": " .. table.concat(aliases, ", "), 0.8, 0.8, 0.8, true) end
@@ -84,7 +109,7 @@ local function createPanel(button, box)
         self:SetFrameStrata(strata == "TOOLTIP" and "TOOLTIP" or "FULLSCREEN_DIALOG")
         self:SetFrameLevel(button:GetFrameLevel() + 32)
         local list = {WIM.GetEmotes()}
-        table.sort(list)
+        table.sort(list, pickerOrder)
         if #list == 0 then return end
         local family = button.family
         local c = family == "WIM Max" and addon.Option("accent")

@@ -2,8 +2,8 @@
 ## Title: WIM Max
 ## Notes: An extension for WoW Instant Messenger on WoW Forever.
 ## Author: Nicola Farina (Angor)
-## Version: 1.0.0-beta.1
-## X-Build: r289
+## Version: 1.0.0-beta.2
+## X-Build: r312
 ## X-Tested-With-WIM: 3.20.1
 ## X-Repository: https://github.com/nicolafarina/wim-max
 ## SavedVariables: WIMMaxDB, WIMMaxSessions

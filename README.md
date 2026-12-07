@@ -8,73 +8,86 @@ WIM Max extends **WoW Instant Messenger (WIM)** on **WoW Forever**, giving you m
 
 ## Unread messages and conversation history
 
-- **Jump to bottom.** Scroll up in a whisper and a button appears beside the scroll controls. Click it to return to the newest message. It can pulse when another whisper arrives.
+**Jump to bottom**<br>
+Scroll up in a whisper and a button appears beside the scroll controls. Click it to return to the newest message. It can pulse when another whisper arrives.
 
-  [![The Jump to bottom button and its tooltip in the Classic skin and the Max skin.](media/screenshots/jump-to-bottom.png)](media/screenshots/jump-to-bottom.png)
+[![The Jump to bottom button and its tooltip in the Classic skin and the Max skin.](media/screenshots/jump-to-bottom.png)](media/screenshots/jump-to-bottom.png)
 
-- **Unread count badge.** While you're scrolled up, a badge beside the button counts incoming whispers. Hover to see when the oldest unread message arrived, or click the badge itself to jump down. The count clears when you reach the bottom.
+**Unread count badge**<br>
+While you're scrolled up, a badge beside the button counts incoming whispers. Hover to see when the oldest unread message arrived, or click the badge itself to jump down. The count clears when you reach the bottom.
 
-  [![The Classic skin and the Max skin each show one unread whisper and the time it arrived.](media/screenshots/unread-badge.png)](media/screenshots/unread-badge.png)
+[![The Classic skin and the Max skin each show one unread whisper and the time it arrived.](media/screenshots/unread-badge.png)](media/screenshots/unread-badge.png)
 
-- **Tab and window alerts.** When a background conversation has unread messages, its tab and title pulse. For whispers, you can also flash the window border when a message opens a window or arrives in an open, idle one. The two border alerts can be set independently.
+**Tab and window alerts**<br>
+When a background conversation has unread messages, its tab and title pulse. For whispers, you can also flash the window border when a message opens a window or arrives in an open, idle one. The two border alerts can be set independently.
 
-  [![Gillean's inactive Classic tab with the unread highlight.](media/screenshots/unread-tab.png)](media/screenshots/unread-tab.png)
+[![Gillean's inactive Classic tab with the unread highlight.](media/screenshots/unread-tab.png)](media/screenshots/unread-tab.png)
 
-  [![The top edge and portrait of a whisper window light up in the Classic skin and the Max skin.](media/screenshots/window-alert.png)](media/screenshots/window-alert.png)
+[![The top edge and portrait of a whisper window light up in the Classic skin and the Max skin.](media/screenshots/window-alert.png)](media/screenshots/window-alert.png)
 
-- **Session dividers.** A date and time mark the start of each whisper session, including in restored WIM history. You can start a new session after a chosen period of inactivity.
+**Session dividers**<br>
+A date and time mark the start of each whisper session, including in restored WIM history. You can start a new session after a chosen period of inactivity.
 
-  [![A timestamp separates the previous conversation from the new session.](media/screenshots/session-divider.png)](media/screenshots/session-divider.png)
+[![A timestamp separates the previous conversation from the new session.](media/screenshots/session-divider.png)](media/screenshots/session-divider.png)
 
 ## Writing a reply
 
-- **Text box scroll indicators.** In single-line input, left and right arrows show which side of your draft extends beyond the box. In a scrolling multi-line box, up and down arrows show whether more lines are hidden above or below. This also works with WIM Modern's wrapped input.
+**Text box scroll indicators**<br>
+In single-line input, left and right arrows show which side of your draft extends beyond the box. In a scrolling multi-line box, up and down arrows show whether more lines are hidden above or below. This also works with WIM Modern's wrapped input.
 
-  [![The Classic skin shows a left arrow for hidden text on one line. The Max skin shows an up arrow for hidden lines in a multi-line reply.](media/screenshots/input-scrolling.png)](media/screenshots/input-scrolling.png)
+[![The Classic skin shows a left arrow for hidden text on one line. The Max skin shows an up arrow for hidden lines in a multi-line reply.](media/screenshots/input-scrolling.png)](media/screenshots/input-scrolling.png)
 
-- **Message length.** A color-coded meter shows the percentage of one whisper you've used. Hover for the exact byte count. When a reply needs more than one whisper, an estimate appears beside the meter.
+**Message length**<br>
+A color-coded meter shows the percentage of one whisper you've used. Hover for the exact byte count. When a reply needs more than one whisper, an estimate appears beside the meter.
 
-  [![The message length meter reads 282% and estimates three whispers.](media/screenshots/message-length.png)](media/screenshots/message-length.png)
+[![The message length meter reads 282% and estimates three whispers.](media/screenshots/message-length.png)](media/screenshots/message-length.png)
 
-  <!-- Screenshot: Exact byte count on hover. -->
+<!-- Screenshot: Exact byte count on hover. -->
 
-- **Draft reminders.** Leave a reply unsent and a draft icon appears on the left of its inactive tab. You can also set a reminder to pulse after you stop typing. In Classic and Modern the draft text pulses. In Max the send arrow and input border pulse.
+**Draft reminders**<br>
+Leave a reply unsent and a draft icon appears on the left of its inactive tab. You can also set a reminder to pulse after you stop typing. In Classic and Modern the draft text pulses. In Max the send arrow and input border pulse.
 
-  [![A pencil marks the tab with an unsent reply.](media/screenshots/draft-tab.png)](media/screenshots/draft-tab.png)
+[![A pencil marks the tab with an unsent reply.](media/screenshots/draft-tab.png)](media/screenshots/draft-tab.png)
 
-  <!-- Screenshot: Idle draft reminder at its brightest. -->
+<!-- Screenshot: Idle draft reminder at its brightest. -->
 
-- **Emoticon picker.** Choose an emoticon to insert it at the cursor. Hover over a face to see the text it sends. A friend without WIM receives that text, for example `:)`.
+**Emoticon picker**<br>
+Choose an emoticon to insert it at the cursor. Hover over a face to see the text it sends. A friend without WIM receives that text, for example `:)`.
 
-  [![The open emoticon picker above the input field.](media/screenshots/emoticons.png)](media/screenshots/emoticons.png)
+[![The open emoticon picker above the input field.](media/screenshots/emoticons.png)](media/screenshots/emoticons.png)
 
 ## Windows and contacts
 
-- **Keep visible.** Pin a chat window to keep it from fading when you move the mouse away. You can also start new windows pinned.
+**Keep visible**<br>
+Pin a chat window to keep it from fading when you move the mouse away. You can also start new windows pinned.
 
-  [![The Pin window tooltip explains that the window stays fully visible while idle.](media/screenshots/pin.png)](media/screenshots/pin.png)
+[![The Pin window tooltip explains that the window stays fully visible while idle.](media/screenshots/pin.png)](media/screenshots/pin.png)
 
-- **Window lock.** Click the padlock to fix a window's position and size. Grouped whisper tabs share the lock and pin. Minimizing keeps both settings. Closing a whisper clears them for that conversation.
+**Window lock**<br>
+Click the padlock to fix a window's position and size. Grouped whisper tabs share the lock and pin. Minimizing keeps both settings. Closing a whisper clears them for that conversation.
 
-  [![The Lock window tooltip explains that locking prevents moving and resizing.](media/screenshots/window-lock.png)](media/screenshots/window-lock.png)
+[![The Lock window tooltip explains that locking prevents moving and resizing.](media/screenshots/window-lock.png)](media/screenshots/window-lock.png)
 
-- **Tab close button.** Hover over a tab to close that conversation with the optional **×** button.
+**Tab close button**<br>
+Hover over a tab to close that conversation with the optional **×** button.
 
-  [![The Close conversation tooltip above the tab's close button.](media/screenshots/close-tab.png)](media/screenshots/close-tab.png)
+[![The Close conversation tooltip above the tab's close button.](media/screenshots/close-tab.png)](media/screenshots/close-tab.png)
 
-- **Contact status.** See whether a character or Battle.net contact is online, away, busy or offline. Hover for details. The tooltip shows *Status unknown* if availability can't be confirmed. In a narrow window, hover over a shortened contact name to read it in full. The Invite shortcut is hidden or disabled when the contact is already in your group.
+**Contact status**<br>
+See whether a character or Battle.net contact is online, away, busy or offline. Hover for details. The tooltip shows *Status unknown* if availability can't be confirmed. In a narrow window, hover over a shortened contact name to read it in full. The Invite shortcut is hidden or disabled when the contact is already in your group.
 
-  [![Gillean's portrait with the Online (WoW Forever) tooltip in the Classic skin and the Max skin.](media/screenshots/contact-status.png)](media/screenshots/contact-status.png)
+[![Gillean's portrait with the Online (WoW Forever) tooltip in the Classic skin and the Max skin.](media/screenshots/contact-status.png)](media/screenshots/contact-status.png)
 
-  <!-- Screenshot: Shortened name with its full-name tooltip. -->
+<!-- Screenshot: Shortened name with its full-name tooltip. -->
 
-  <!-- Screenshot: Invite shortcut with a contact already in the group. -->
+<!-- Screenshot: Invite shortcut with a contact already in the group. -->
 
-- **Party, raid and guild tooltips.** Hover over the member count in Party, Raid or Instance chat. For groups of up to five, the tooltip names anyone away, busy or offline. Larger groups show totals by status. Guild and Officer chat show online and offline counts and percentages.
+**Party, raid and guild tooltips**<br>
+Hover over the member count in Party, Raid or Instance chat. For groups of up to five, the tooltip names anyone away, busy or offline. Larger groups show totals by status. Guild and Officer chat show online and offline counts and percentages.
 
-  [![The Classic skin and the Max skin show the same guild count, with 3 members online and 10 offline.](media/screenshots/guild-tooltip.png)](media/screenshots/guild-tooltip.png)
+[![The Classic skin and the Max skin show the same guild count, with 3 members online and 10 offline.](media/screenshots/guild-tooltip.png)](media/screenshots/guild-tooltip.png)
 
-  <!-- Screenshot: Party or raid member status tooltip. -->
+<!-- Screenshot: Party or raid member status tooltip. -->
 
 ## The WIM Max skin
 
@@ -82,25 +95,29 @@ The features above work with the **WIM Classic**, **WIM Modern** and **WIM Max**
 
 <!-- Screenshot: Window corner with a custom accent color. -->
 
-- **Expanding text box.** Keep a single line or let the box grow to a limit you choose (2–6 visible lines). Use the mouse wheel to scroll a longer draft. A focus highlight shows where you're typing, and the send button sits beside your reply.
+**Expanding text box**<br>
+Keep a single line or let the box grow to a limit you choose (2–6 visible lines). Use the mouse wheel to scroll a longer draft. A focus highlight shows where you're typing, and the send button sits beside your reply.
 
-  [![An expanded Max input field with four visible lines, an up arrow and the send button.](media/screenshots/expanding-input.png)](media/screenshots/expanding-input.png)
+[![An expanded Max input field with four visible lines, an up arrow and the send button.](media/screenshots/expanding-input.png)](media/screenshots/expanding-input.png)
 
-- **Title bar menu.** Open the three-dot menu to reach History and the available shortcut buttons. Under **Appearance → Title bar**, choose **Always** to keep them grouped or **When space is limited** to show them individually whenever they fit. You can also hide the guild name when space is tight.
+**Title bar menu**<br>
+Open the three-dot menu to reach History and the available shortcut buttons. Under **Appearance → Title bar**, choose **Always** to keep them grouped or **When space is limited** to show them individually whenever they fit. You can also hide the guild name when space is tight.
 
-  [![The Max three-dot menu expanded to show the title bar shortcuts.](media/screenshots/title-bar-menu.png)](media/screenshots/title-bar-menu.png)
+[![The Max three-dot menu expanded to show the title bar shortcuts.](media/screenshots/title-bar-menu.png)](media/screenshots/title-bar-menu.png)
 
-  <!-- Screenshot: Character information in a narrow title bar. -->
+<!-- Screenshot: Character information in a narrow title bar. -->
 
-- **Scrolling and resizing.** Drag the scrollbar thumb to move through a whisper. Shift-drag the lower-right corner to resize an unlocked window. You can keep the resize handle visible.
+**Scrolling and resizing**<br>
+Drag the scrollbar thumb to move through a whisper. Shift-drag the lower-right corner to resize an unlocked window. You can keep the resize handle visible.
 
-  [![Resize handle at the lower-right corner of a WIM Max window.](media/screenshots/resize_B.png)](media/screenshots/resize_B.png)
+[![Resize handle at the lower-right corner of a WIM Max window.](media/screenshots/resize_B.png)](media/screenshots/resize_B.png)
 
-- **Group status rings.** The ring around the member count shows party, raid or instance member status at a glance. Guild and Officer rings show the proportion online. You can enable each ring separately. In whispers, offline contacts have a dedicated portrait.
+**Group status rings**<br>
+The ring around the member count shows party, raid or instance member status at a glance. Guild and Officer rings show the proportion online. You can enable each ring separately. In whispers, offline contacts have a dedicated portrait.
 
-  [![The status ring for a two-player party, with Gillean Ghil listed as AFK in the tooltip.](media/screenshots/party_status.png)](media/screenshots/party_status.png)
+[![The status ring for a two-player party, with Gillean Ghil listed as AFK in the tooltip.](media/screenshots/party_status.png)](media/screenshots/party_status.png)
 
-  <!-- Screenshot: Offline contact portrait. -->
+<!-- Screenshot: Offline contact portrait. -->
 
 ## Getting started
 

@@ -1,4 +1,4 @@
-WIM Max 1.0.0-beta.2 (r312)
+WIM Max 1.0.0-beta.3 (r334)
 Author: Nicola Farina (Angor)
 Supported client: WoW Forever only (Interface 16001)
 Tested with WIM 3.20.1. Newer versions of WIM may also work.
@@ -22,6 +22,16 @@ and shows whether WIM and a supported skin are active.
 
 Whisper windows
 The contact indicator shows presence. The pin keeps a window visible.
+The padlock fixes the window's position and size. Grouped whispers share
+their pin and lock. A whisper joining a group inherits both settings from
+the receiving window. Minimizing keeps both settings. Closing a whisper
+clears them for that conversation. Unlock the group to drag a tab out.
+On inactive tabs, the background and title pulse together in gold for unread
+messages. A draft icon on the left marks an unfinished reply. Hover over a tab and
+click its close button to close that conversation. You can hide the button
+under Appearance > Tabs.
+Hover over the member count in Guild, Officer, Party, Raid, or Instance chat
+to see member status. The Max skin also shows a status ring.
 A jump-to-bottom button and unread count help you catch up. Session
 separators make conversations easier to scan.
 

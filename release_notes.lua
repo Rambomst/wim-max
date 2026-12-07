@@ -2,6 +2,22 @@
 local _, addon = ...
 addon.releaseHistory = {
     {
+        version = "1.0.0-beta.3",
+        date = "December 7, 2026",
+        build = "r334",
+        blocks = {
+            {"heading", "New features"},
+            {"bullet", "|cffffd98aWindow lock.|r Click the padlock to lock a chat window’s position and size. Whisper tabs in the same window share the lock and the Keep visible pin."},
+            {"bullet", "|cffffd98aTab close button.|r Hover over a tab and click the X to close the conversation. You can turn this button off in settings."},
+            {"heading", "Changes and improvements"},
+            {"bullet", "|cffffd98aGroup chats.|r In the WIM Classic and WIM Modern skins, you can now hover over the member count in group or guild chat to see member status."},
+            {"bullet", "|cffffd98aDrafts.|r The draft icon has moved to the left side of the tab."},
+            {"bullet", "|cffffd98aUnread messages.|r Inactive tabs now pulse in gold when they have unread messages."},
+            {"heading", "Fixes"},
+            {"bullet", "Various fixes for unread highlights in the WIM Classic and WIM Modern skins."},
+        },
+    },
+    {
         version = "1.0.0-beta.2",
         date = "December 6, 2026",
         build = "r312",

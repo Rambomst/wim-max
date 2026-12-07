@@ -1,3 +1,22 @@
+## 1.0.0-beta.3
+
+2026-12-07 (r334)
+
+### New features
+
+- **Window lock.** Click the padlock to lock a chat window’s position and size. Whisper tabs in the same window share the lock and the Keep visible pin.
+- **Tab close button.** Hover over a tab and click the X to close the conversation. You can turn this button off in settings.
+
+### Changes and improvements
+
+- **Group chats.** In the WIM Classic and WIM Modern skins, you can now hover over the member count in group or guild chat to see member status.
+- **Drafts.** The draft icon has moved to the left side of the tab.
+- **Unread messages.** Inactive tabs now pulse in gold when they have unread messages.
+
+### Fixes
+
+- Various fixes for unread highlights in the WIM Classic and WIM Modern skins.
+
 ## 1.0.0-beta.2
 
 2026-12-06 (r312)

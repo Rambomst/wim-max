@@ -551,7 +551,6 @@ local function setupDraft(win, supported)
             local text = (max or native) and (box:IsVisible() or addon.IsBackgroundTab(win)) and box:GetText() or ""
             local ready = text:find("%S") ~= nil
             local now = GetTime()
-            win.wimMaxHasDraft = ready
             if text ~= lastText then
                 lastText = text
                 changedAt = ready and now or nil
@@ -694,7 +693,7 @@ end
 function addon.ApplyOptions()
     if addon.RefreshRosterRings then addon.RefreshRosterRings() end
     addon.RefreshWindowAlerts()
-    addon.RefreshNativePins()
+    addon.RefreshNativeHeaders()
     for win in pairs(presenceWindows) do
         if not windows[win] then
             updatePresence(win)

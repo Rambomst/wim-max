@@ -4,7 +4,8 @@ local defaults = {
     showMinimap = true, minimapAngle = 220,
     showPin = true, keepVisibleDefault = false, alwaysGroupHeaderButtons = true,
     hideGuild = true, alwaysResize = true, presenceBorder = true, showJump = true,
-    showTabDraft = true, showTabUnread = true, partyRing = true, raidRing = true, guildRing = true, officerRing = true, instanceRing = true,
+    showTabClose = true, showTabDraft = true, showTabUnread = true,
+    partyRing = true, raidRing = true, guildRing = true, officerRing = true, instanceRing = true,
     showCount = true, pulseJump = true, highlightTextbox = true,
     maxMultiline = true, maxInputLines = 4, showEmoticons = true, draftDelay = 2, draftBorder = true, flashIdle = true, flashOpened = true,
     separators = true, sessionInactivityMinutes = 60,
@@ -710,6 +711,8 @@ check(appearance, "showPin", 'Show "Keep visible" pin')
 check(appearance, "keepVisibleDefault", "Keep all new windows visible (pinned)", childIndent, function() return addon.Option("showPin") end)
 menu(appearance, "alwaysGroupHeaderButtons", "Group title bar buttons (WIM Max skin only)", {{true,"Always"},{false,"When space is limited"}})
 check(appearance, "hideGuild", "Hide guild name when space is limited (WIM Max skin only)")
+appearance:section("Tabs")
+check(appearance, "showTabClose", "Show close button when hovering over a tab")
 appearance:section("Scrolling")
 check(appearance, "showJump", "Show jump-to-bottom button")
 local function jumpEnabled() return addon.Option("showJump") end
@@ -743,7 +746,7 @@ menu(alerts, "draftDelay", "Delay after typing", {{1,"1 sec"},{2,"2 sec"},{3,"3 
 
 alerts:section("Inactive tabs")
 check(alerts, "showTabDraft", "Show draft icon on inactive whisper tabs")
-check(alerts, "showTabUnread", "Show unread icon on inactive tabs")
+check(alerts, "showTabUnread", "Pulse inactive tabs with unread messages")
 
 local sessions = page("Sessions")
 check(sessions, "separators", "Show session separators")

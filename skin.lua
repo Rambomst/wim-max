@@ -212,6 +212,71 @@ local alerts = setmetatable({}, {__mode = "k"})
 function addon.RefreshWindowAlerts()
     for _, refresh in pairs(alerts) do refresh() end
 end
+
+local function spanAlertEdge(tex, first, firstPoint, last, lastPoint)
+    tex:SetPoint("TOPLEFT", first, firstPoint)
+    tex:SetPoint("BOTTOMRIGHT", last, lastPoint)
+end
+
+-- The Modern sheets have an 80-unit reference window and a 24-unit outer margin.
+-- Map each piece to the window itself. The portrait variant only changes its art.
+local modernAlertOrigin = {
+    TOPLEFT = {24, 24}, TOPRIGHT = {104, 24},
+    BOTTOMLEFT = {24, 104}, BOTTOMRIGHT = {104, 104},
+}
+local function layoutModernAlert(edges, window, compact)
+    local file = path .. (compact and "modern_compact_alert.png" or "modern_alert.png")
+    local function section(key, firstPoint, lastPoint, u1, v1, u2, v2)
+        local tex = edges[key]
+        local first, last = modernAlertOrigin[firstPoint], modernAlertOrigin[lastPoint]
+        tex:ClearAllPoints()
+        tex:SetPoint("TOPLEFT", window, firstPoint, u1 - first[1], first[2] - v1)
+        tex:SetPoint("BOTTOMRIGHT", window, lastPoint, u2 - last[1], last[2] - v2)
+        tex:SetTexture(file, "CLAMP", "CLAMP", "LINEAR")
+        tex:SetTexCoord(u1 / 128, u2 / 128, v1 / 128, v2 / 128)
+        tex:SetVertexColor(1, 1, 1, 1)
+    end
+    section("tl", "TOPLEFT", "TOPLEFT", 0, 0, 84, 84)
+    section("tr", "TOPRIGHT", "TOPRIGHT", 88, 0, 128, 84)
+    section("bl", "BOTTOMLEFT", "BOTTOMLEFT", 0, 86, 40, 128)
+    section("br", "BOTTOMRIGHT", "BOTTOMRIGHT", 88, 86, 128, 128)
+    -- Only the straight strips stretch. Their inner edge is six units inside the frame.
+    section("t", "TOPLEFT", "TOPRIGHT", 84, 0, 88, 30)
+    section("b", "BOTTOMLEFT", "BOTTOMRIGHT", 40, 98, 88, 128)
+    section("l", "TOPLEFT", "BOTTOMLEFT", 0, 84, 30, 86)
+    section("r", "TOPRIGHT", "BOTTOMRIGHT", 98, 84, 128, 86)
+end
+
+local function layoutClassicAlert(edges, backdrop)
+    -- Coordinates are in UI units on a 2x atlas, with 16 units for the outer glow.
+    local pad, size = 16, 256
+    local top, bottomWidth, bottomHeight = pad + 64, pad + 64, pad + 16
+    local file = path .. "classic_alert.png"
+    local function region(key, x, y, w, h)
+        local tex = edges[key]
+        tex:ClearAllPoints()
+        tex:SetTexture(file, "CLAMP", "CLAMP", "LINEAR")
+        tex:SetVertexColor(1, 1, 1, 1)
+        tex:SetTexCoord(x / size, (x + w) / size, y / size, (y + h) / size)
+        return tex
+    end
+    local function cap(key, anchor, dx, dy, x, y, w, h)
+        local tex = region(key, x, y, w, h)
+        tex:SetPoint(anchor, backdrop[key], anchor, dx, dy)
+        -- The status row extends the bottom tiles, but not their outer corners.
+        tex:SetSize(w, h)
+    end
+    cap("tl", "TOPLEFT", -pad, pad, 0, 0, top, top)
+    cap("tr", "TOPRIGHT", pad, pad, size-top, 0, top, top)
+    cap("bl", "BOTTOMLEFT", -pad, -pad, 0, size-bottomHeight, bottomWidth, bottomHeight)
+    cap("br", "BOTTOMRIGHT", pad, -pad, size-bottomWidth, size-bottomHeight, bottomWidth, bottomHeight)
+    -- Stretch a half-unit (one texel) of each straight rail between its corners.
+    spanAlertEdge(region("t", 128, 0, 0.5, top), edges.tl, "TOPRIGHT", edges.tr, "BOTTOMLEFT")
+    spanAlertEdge(region("b", 128, size-bottomHeight, 0.5, bottomHeight), edges.bl, "TOPRIGHT", edges.br, "BOTTOMLEFT")
+    spanAlertEdge(region("l", 0, 190, bottomWidth, 0.5), edges.tl, "BOTTOMLEFT", edges.bl, "TOPRIGHT")
+    spanAlertEdge(region("r", size-top, 190, top, 0.5), edges.tr, "BOTTOMLEFT", edges.br, "TOPRIGHT")
+end
+
 local function attachWindowAlert(window)
     if not addon.SkinFamily() then
         if window.wimMaxClearUnreadRim then window.wimMaxClearUnreadRim() end
@@ -226,6 +291,9 @@ local function attachWindowAlert(window)
     rim:SetAllPoints(window)
     rim:EnableMouse(false)
     local edges, halo = {}, {}
+    for _, key in ipairs({"tl", "tr", "bl", "br", "t", "b", "l", "r"}) do
+        edges[key] = rim:CreateTexture(nil, "ARTWORK")
+    end
     -- Each quadrant includes 14 units outside and 4 inside the frame.
     -- Sides sample the same quadrant on its tangent to avoid corner seams.
     local function piece(u1, u2, v1, v2)
@@ -246,14 +314,10 @@ local function attachWindowAlert(window)
     local tr = corner("TOPRIGHT", 14, 14, hi, lo, lo, hi)
     local bl = corner("BOTTOMLEFT", -14, -14, lo, hi, hi, lo)
     local br = corner("BOTTOMRIGHT", 14, -14, hi, lo, hi, lo)
-    local function side(tex, first, firstPoint, last, lastPoint)
-        tex:SetPoint("TOPLEFT", first, firstPoint)
-        tex:SetPoint("BOTTOMRIGHT", last, lastPoint)
-    end
-    side(piece(hi - 0.5 / 64, hi, lo, hi), tl, "TOPRIGHT", tr, "BOTTOMLEFT")
-    side(piece(hi - 0.5 / 64, hi, hi, lo), bl, "TOPRIGHT", br, "BOTTOMLEFT")
-    side(piece(lo, hi, hi - 0.5 / 64, hi), tl, "BOTTOMLEFT", bl, "TOPRIGHT")
-    side(piece(hi, lo, hi - 0.5 / 64, hi), tr, "BOTTOMLEFT", br, "TOPRIGHT")
+    spanAlertEdge(piece(hi - 0.5 / 64, hi, lo, hi), tl, "TOPRIGHT", tr, "BOTTOMLEFT")
+    spanAlertEdge(piece(hi - 0.5 / 64, hi, hi, lo), bl, "TOPRIGHT", br, "BOTTOMLEFT")
+    spanAlertEdge(piece(lo, hi, hi - 0.5 / 64, hi), tl, "BOTTOMLEFT", bl, "TOPRIGHT")
+    spanAlertEdge(piece(hi, lo, hi - 0.5 / 64, hi), tr, "BOTTOMLEFT", br, "TOPRIGHT")
     rim:Hide()
     local rimPulse = rim:CreateAnimationGroup()
     rimPulse:SetLooping("BOUNCE")
@@ -322,42 +386,28 @@ local function attachWindowAlert(window)
 
     window.wimMaxMarkRead = markRead
     local function style()
-        local custom = addon.SkinFamily() == "WIM Max"
-        local classic = addon.SkinFamily() == "WIM Classic"
-        for _, tex in ipairs(halo) do tex:SetShown(not classic) end
-        if custom or classic then
-            for _, key in ipairs({"tl", "tr", "bl", "br", "t", "b", "l", "r"}) do
+        local family = addon.SkinFamily()
+        local custom = family == "WIM Max"
+        local chrome = family == "WIM Modern" and window.wimChrome
+        local metal = chrome and chrome:IsShown() and chrome.TopLeftCorner and chrome.TopRightCorner
+            and chrome.BottomLeftCorner and chrome.BottomRightCorner and chrome.TopLeftCorner:IsShown()
+        local native = family == "WIM Classic" or metal == true
+        for _, tex in ipairs(halo) do tex:SetShown(not native) end
+        if metal then
+            layoutModernAlert(edges, window, WIM.GetSelectedSkin().title == "WIM Modern - Compact")
+        elseif family == "WIM Classic" then
+            layoutClassicAlert(edges, widgets.Backdrop)
+        elseif custom then
+            for key, edge in pairs(edges) do
                 local tile = widgets.Backdrop[key]
-                local edge = edges[key]
-                if not edge then
-                    edge = rim:CreateTexture(nil, "ARTWORK")
-                    edges[key] = edge
-                end
-                if classic then
-                    edge:SetTexture(path .. "classic_alert.png")
-                    edge:SetVertexColor(1, 1, 1, 1)
-                else
-                    edge:SetTexture(path .. "unread_rim.png")
-                    edge:SetVertexColor(1, 0.76, 0.30, 0.8)
-                end
+                edge:SetTexture(path .. "unread_rim.png")
+                edge:SetVertexColor(1, 0.76, 0.30, 0.8)
                 edge:ClearAllPoints()
-                if classic then
-                    local left = (key == "tl" or key == "bl" or key == "l") and 16 or 0
-                    local right = (key == "tr" or key == "br" or key == "r") and 16 or 0
-                    local top = (key == "tl" or key == "tr" or key == "t") and 16 or 0
-                    local bottom = (key == "bl" or key == "br" or key == "b") and 16 or 0
-                    local u, v, _, _, _, _, u2, v2 = tile:GetTexCoord()
-                    edge:SetPoint("TOPLEFT", tile, "TOPLEFT", -left, top)
-                    edge:SetPoint("BOTTOMRIGHT", tile, "BOTTOMRIGHT", right, -bottom)
-                    edge:SetTexCoord((16+256*u-left)/512, (16+256*u2+right)/512,
-                        (16+256*v-top)/512, (16+256*v2+bottom)/512)
-                else
-                    edge:SetAllPoints(tile)
-                    edge:SetTexCoord(tile:GetTexCoord())
-                end
+                edge:SetAllPoints(tile)
+                edge:SetTexCoord(tile:GetTexCoord())
             end
         end
-        for _, edge in pairs(edges) do edge:SetShown(custom or classic) end
+        for _, edge in pairs(edges) do edge:SetShown(custom or native) end
     end
     window.wimMaxStyleAlert = style
     alerts[window] = function()
@@ -1025,41 +1075,114 @@ local function sizeHeaderHighlight(button)
     end
 end
 
+local function drawHeaderToggle(button, name, enabled)
+    local family = addon.SkinFamily()
+    local native = family == "WIM Classic" or family == "WIM Modern"
+    local state = enabled and "on" or "off"
+    local base = path .. name .. (native and "_modern_" or "_") .. state
+    button:SetNormalTexture(base .. (native and "_normal.png" or ".png"))
+    local icon = button:GetNormalTexture()
+    icon:ClearAllPoints()
+    icon:SetPoint("TOPLEFT", button, "TOPLEFT", 0, native and -1 or 0)
+    icon:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT")
+    if native then
+        button:SetHighlightTexture(base .. "_hover.png", "BLEND")
+        local highlight = button:GetHighlightTexture()
+        highlight:ClearAllPoints()
+        highlight:SetAllPoints(icon)
+    else
+        button:SetHighlightTexture(path .. "header_hover.png", "ADD")
+        sizeHeaderHighlight(button)
+    end
+end
+
+-- WIM clears initialized when it returns a frame to the pool. Refreshing a
+-- hidden header must not assign the next conversation its default early.
+local function isPinned(window)
+    if window.wimMaxPinned == nil and window.initialized then
+        window.wimMaxPinned = addon.Option("keepVisibleDefault")
+    end
+    return window.wimMaxPinned == true
+end
+
+local function setPinned(window, enabled)
+    if window.wimMaxPinned == enabled then return end
+    window.wimMaxPinned = enabled
+    if window.wimMaxPin then window.wimMaxPin.sync() end
+end
+
+local function setConversationPin(window, enabled)
+    if window.type == "whisper" and window.tabStrip then
+        for _, member in ipairs(window.tabStrip.attached) do
+            if member.type == "whisper" then setPinned(member, enabled) end
+        end
+    else
+        setPinned(window, enabled)
+    end
+end
+
+function addon.ShareWhisperPin(receiver)
+    setConversationPin(receiver, isPinned(receiver))
+end
+
+local function resetPin(window)
+    window.wimMaxPinned = nil
+    if window.wimMaxPin then window.wimMaxPin.release() end
+end
+
+local function headerToggleTarget(window, pin)
+    local tabs = window.tabStrip and window.tabStrip.attached
+    if not tabs or #tabs < 2 then return "window" end
+    if not pin then return "tab group" end
+    if window.type ~= "whisper" then return "window" end
+    -- WIM can optionally mix chat and whisper tabs. Only whispers share the pin.
+    local whispers = 0
+    for _, member in ipairs(tabs) do
+        if member.type == "whisper" then whispers = whispers + 1 end
+    end
+    if whispers == #tabs then return "tab group" end
+    return whispers > 1 and "whisper tabs" or "window"
+end
+
+local function showHeaderToggleTip(button)
+    local window = button.parentWindow
+    local pin = button == window.wimMaxPin
+    local action, detail
+    if pin then
+        local enabled = isPinned(window)
+        action = enabled and "Unpin" or "Pin"
+        detail = enabled and "Allow fading when idle." or "Keep fully visible when idle."
+    else
+        action = window.wimMaxLocked and "Unlock" or "Lock"
+        detail = window.wimMaxLocked and "Allow moving and resizing." or "Prevent moving and resizing."
+    end
+    if not GameTooltip:IsOwned(button) then GameTooltip:SetOwner(button, "ANCHOR_LEFT") end
+    GameTooltip:SetText(action .. " " .. headerToggleTarget(window, pin))
+    GameTooltip:AddLine(detail, 1, 1, 1)
+    GameTooltip:Show()
+end
+
+local function hideHeaderToggleTip(button)
+    if GameTooltip:IsOwned(button) then GameTooltip:Hide() end
+end
+
+local function bindHeaderToggle(button, toggle)
+    button.UpdateTooltip = showHeaderToggleTip
+    button:SetScript("OnEnter", showHeaderToggleTip)
+    button:SetScript("OnLeave", hideHeaderToggleTip)
+    button:SetScript("OnHide", hideHeaderToggleTip)
+    button:SetScript("OnClick", function(self)
+        toggle(self.parentWindow)
+        if GameTooltip:IsOwned(self) then showHeaderToggleTip(self) end
+    end)
+end
+
 local function headerPin(window)
     if window.wimMaxPin then return window.wimMaxPin end
     local pin = CreateFrame("Button", nil, window)
     window.wimMaxPin = pin
     pin:SetSize(20, 20)
-    pin:SetHighlightTexture(path .. "header_hover.png", "ADD")
-    sizeHeaderHighlight(pin)
     pin:SetPoint("RIGHT", window.widgets.close, "LEFT", -3, 0)
-    local function redraw()
-        local title = addon.SkinFamily()
-        local native = title == "WIM Classic" or title == "WIM Modern"
-        local state = pin.enabledForChat and "on" or "off"
-        local texture = path .. "pin_" .. state .. ".png"
-        local highlightTexture = path .. "header_hover.png"
-        local blend = "ADD"
-        if native then
-            local base = path .. "pin_modern_" .. state .. "_"
-            texture = base .. "normal.png"
-            highlightTexture = base .. "hover.png"
-            blend = "BLEND"
-        end
-        pin:SetNormalTexture(texture)
-        local icon = pin:GetNormalTexture()
-        icon:ClearAllPoints()
-        icon:SetPoint("TOPLEFT", pin, "TOPLEFT", 0, native and -1 or 0)
-        icon:SetPoint("BOTTOMRIGHT", pin, "BOTTOMRIGHT", 0, 0)
-        pin:SetHighlightTexture(highlightTexture, blend)
-        if native then
-            local highlight = pin:GetHighlightTexture()
-            highlight:ClearAllPoints()
-            highlight:SetAllPoints(pin:GetNormalTexture())
-        else
-            sizeHeaderHighlight(pin)
-        end
-    end
     pin.parentWindow = window
     local function keepBright()
         if pin.originalFadeIn then
@@ -1085,42 +1208,30 @@ local function headerPin(window)
         end
     end
     local function sync()
-        if pin.owner ~= window.theUser or pin.enabledForChat == nil then
-            release()
-            pin.owner = window.theUser
-            pin.enabledForChat = WIMMaxDB and WIMMaxDB.keepVisibleDefault == true or false
-        end
-        if pin.enabledForChat and addon.Option("showPin") then keepBright() else release() end
-        redraw()
+        local enabled = isPinned(window)
+        if enabled and addon.Option("showPin") then keepBright() else release() end
+        drawHeaderToggle(pin, "pin", enabled)
     end
-    function pin:ResetConversation()
-        self.enabledForChat = nil
-        self.owner = nil
-        release()
-    end
-    pin.sync = sync
+    pin.sync, pin.release = sync, release
     pin:SetScript("OnShow", sync)
-    pin:SetScript("OnClick", function()
-        pin.enabledForChat = not pin.enabledForChat
-        if pin.enabledForChat then sync() else release() redraw() end
+    bindHeaderToggle(pin, function(win)
+        setConversationPin(win, not isPinned(win))
     end)
-    pin:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("Keep visible")
-        GameTooltip:Show()
-    end)
-    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
     sync()
     return pin
 end
 
 -- WIM returns closed windows to a pool, including for the same whisper target.
 hooksecurefunc(WIM, "CallModuleFunction", function(event, window)
+    if event == "OnWindowCreated" and window and window.wimMaxPin and window.wimMaxPin:IsShown() then
+        window.wimMaxPin.sync()
+    end
     if event ~= "OnWindowDestroyed" or not window then return end
+    addon.ClearWindowLock(window)
     window.wimMaxReplyUser, window.wimMaxReplyStatus = nil, nil
     if window.wimMaxResetUnread then window.wimMaxResetUnread() end
     if window.wimMaxClearUnreadRim then window.wimMaxClearUnreadRim() end
-    if window.wimMaxPin then window.wimMaxPin:ResetConversation() end
+    resetPin(window)
 end)
 local function watchHeaderClick(window, button)
     if not button or button.wimMaxReadHook then return end
@@ -1128,6 +1239,30 @@ local function watchHeaderClick(window, button)
     button:HookScript("OnMouseDown", function()
         if window.wimMaxClearUnreadRim then window.wimMaxClearUnreadRim() end
     end)
+end
+
+local function placeHeaderLock(window, edge)
+    if window.type == "demo" then
+        if window.wimMaxLock then window.wimMaxLock:Hide() end
+        return edge
+    end
+    local button = window.wimMaxLock
+    if not button then
+        button = CreateFrame("Button", nil, window)
+        window.wimMaxLock = button
+        button.parentWindow = window
+        button:SetSize(20, 20)
+        button.redraw = function() drawHeaderToggle(button, "lock", window.wimMaxLocked) end
+        bindHeaderToggle(button, addon.ToggleWindowLock)
+        addon.WatchWindowMovement(window)
+        watchHeaderClick(window, button)
+    end
+    button:ClearAllPoints()
+    button:SetPoint("RIGHT", edge, "LEFT", -3, 0)
+    button:SetFrameLevel(math.max(window:GetFrameLevel() + 2, edge:GetFrameLevel()))
+    button.redraw()
+    button:Show()
+    return button
 end
 
 -- Compare texture handles as returned by this client (path or file ID).
@@ -1219,22 +1354,36 @@ local function headerMenu(window, pin)
     return menu
 end
 
-local nativePinWindows = setmetatable({}, {__mode = "k"})
-local function layoutNativePin(window)
+local nativeHeaderWindows = setmetatable({}, {__mode = "k"})
+local function layoutNativeHeader(window)
     local widgets = window.widgets
-    local pin = headerPin(window)
-    local anchor = widgets.history or widgets.close
-    pin:ClearAllPoints()
-    pin:SetPoint("RIGHT", anchor, "LEFT", -3, 0)
-    pin:SetFrameLevel(math.max(window:GetFrameLevel() + 2, anchor:GetFrameLevel()))
-    pin:SetShown(addon.Option("showPin"))
-    local function fitTitle()
-        if not nativePinWindows[window] then return end
-        local title = widgets.from
-        local point, parent, relative, x, y = title:GetPoint(1)
-        if point ~= "LEFT" and point ~= "TOPLEFT" then return end
-        local edge = pin:IsShown() and pin or
-            (widgets.history and widgets.history:IsShown() and widgets.history or widgets.close)
+    local edge = widgets.close
+    if window.type == "whisper" or window.type == "chat" then
+        local pin = headerPin(window)
+        pin:ClearAllPoints()
+        pin:SetPoint("RIGHT", edge, "LEFT", -3, 0)
+        pin:SetFrameLevel(math.max(window:GetFrameLevel() + 2, edge:GetFrameLevel()))
+        pin:SetShown(addon.Option("showPin"))
+        pin.sync()
+        watchHeaderClick(window, pin)
+        if pin:IsShown() then edge = pin end
+    elseif window.wimMaxPin then
+        window.wimMaxPin:Hide()
+        resetPin(window)
+    end
+    edge = placeHeaderLock(window, edge)
+    local history = widgets.history
+    if history then
+        -- WIM keeps History shown at zero alpha when there are no messages to browse.
+        local visible = history:IsShown() and history:GetAlpha() > 0
+        history:ClearAllPoints()
+        history:SetPoint("RIGHT", edge, "LEFT", -3, 0)
+        history:EnableMouse(visible)
+        if visible then edge = history end
+    end
+    local title = widgets.from
+    local point, parent, relative, x, y = title:GetPoint(1)
+    if point == "LEFT" or point == "TOPLEFT" then
         title:ClearAllPoints()
         title:SetPoint(point, parent, relative, x, y)
         if point == "TOPLEFT" then
@@ -1244,18 +1393,21 @@ local function layoutNativePin(window)
         end
         title:SetWordWrap(false)
     end
-    fitTitle()
-    if widgets.history and not window.wimMaxNativeTitleHook then
+    if history and not window.wimMaxNativeTitleHook then
         window.wimMaxNativeTitleHook = true
-        widgets.history:HookScript("OnShow", fitTitle)
-        widgets.history:HookScript("OnHide", fitTitle)
+        local function refresh()
+            if nativeHeaderWindows[window] and nativeHeaderWindows[window] == addon.SkinFamily() then
+                layoutNativeHeader(window)
+            end
+        end
+        hooksecurefunc(history, "SetHistory", refresh)
+        history:HookScript("OnShow", refresh)
+        history:HookScript("OnHide", refresh)
     end
-    pin.sync()
-    watchHeaderClick(window, pin)
 end
 
-function addon.RefreshNativePins()
-    for window in pairs(nativePinWindows) do layoutNativePin(window) end
+function addon.RefreshNativeHeaders()
+    for window in pairs(nativeHeaderWindows) do layoutNativeHeader(window) end
 end
 
 local function layoutHeader(window)
@@ -1273,6 +1425,8 @@ local function layoutHeader(window)
     edge:SetShown(addon.Option("showPin"))
     edge.sync()
     if not addon.Option("showPin") then edge = w.close end
+    local fixedEdge = placeHeaderLock(window, edge)
+    edge = fixedEdge
     local hasHistory = w.history and w.history:IsShown() and w.history:GetAlpha() > 0
     if w.history then w.history:EnableMouse(hasHistory) end
     local bar = w.shortcuts
@@ -1311,10 +1465,9 @@ local function layoutHeader(window)
         w.history:SetPoint("RIGHT", edge, "LEFT", -3, 0)
         edge = w.history
     end
-    local pin = window.wimMaxPin
-    local menu = headerMenu(window, pin)
+    local menu = headerMenu(window, fixedEdge)
     menu:ClearAllPoints()
-    menu:SetPoint("RIGHT", addon.Option("showPin") and pin or w.close, "LEFT", -3, 0)
+    menu:SetPoint("RIGHT", fixedEdge, "LEFT", -3, 0)
     local controls = {}
     if hasHistory then table.insert(controls, w.history) end
     if bar and bar:IsShown() and bar.buttons then
@@ -1328,6 +1481,7 @@ local function layoutHeader(window)
     if full then info:SetText(full) end
     local needed = math.max(w.from:GetUnboundedStringWidth(), info and info:GetUnboundedStringWidth() or 0)
     local room = window:GetWidth() - 51 - 60 - 23 * #controls
+    if window.type ~= "demo" then room = room - 23 end
     local compact = #controls > 0 and (addon.Option("alwaysGroupHeaderButtons") or needed > room)
     menu:SetShown(compact)
     for index, btn in ipairs(controls) do
@@ -1427,9 +1581,10 @@ local function styleResize(window, active)
         if mark then mark:Hide() end
         return
     end
-    if mark then mark:Show() return end
+    if mark then mark:SetShown(not window.wimMaxLocked) return end
     mark = CreateFrame("Frame", nil, window)
     window.wimMaxResizeMark = mark
+    mark:SetShown(not window.wimMaxLocked)
     mark:SetSize(resizeArea, resizeArea)
     mark:SetPoint("BOTTOMRIGHT")
     mark:SetFrameLevel(window.widgets.Backdrop:GetFrameLevel() + 3)
@@ -1528,7 +1683,7 @@ local function watchHeader(window)
     if window.type == "whisper" and addon.SkinFamily() then attachTitleTooltip(window) end
     local skinTitle = addon.SkinFamily()
     if window.wimMaxTitleHover then window.wimMaxTitleHover:SetShown(skinTitle ~= nil) end
-    nativePinWindows[window] = window.type == "whisper" and (skinTitle == "WIM Classic" or skinTitle == "WIM Modern") or nil
+    nativeHeaderWindows[window] = window.type ~= "demo" and (skinTitle == "WIM Classic" or skinTitle == "WIM Modern") and skinTitle or nil
     styleResize(window, skinTitle == "WIM Max")
     if addon.SkinFamily() ~= "WIM Max" then
         if window.wimMaxFullGuildLine then
@@ -1547,14 +1702,18 @@ local function watchHeader(window)
             menu:Hide()
             window.wimMaxPacking = nil
         end
-        if nativePinWindows[window] then
-            layoutNativePin(window)
-        elseif window.wimMaxPin then
-            window.wimMaxPin:Hide()
-            window.wimMaxPin:ResetConversation()
+        if nativeHeaderWindows[window] then
+            layoutNativeHeader(window)
+        else
+            addon.ClearWindowLock(window)
+            if window.wimMaxLock then window.wimMaxLock:Hide() end
+            if window.wimMaxPin then
+                window.wimMaxPin:Hide()
+                resetPin(window)
+            end
+            local history = window.widgets.history
+            if history and (history.wimMaxWatched or window.wimMaxNativeTitleHook) then history:EnableMouse(true) end
         end
-        local history = window.widgets.history
-        if history and history.wimMaxWatched then history:EnableMouse(true) end
         return
     end
     local w = window.widgets

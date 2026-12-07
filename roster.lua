@@ -61,12 +61,15 @@ local function setArc(tex, first, last, status)
     tex:Show()
 end
 
-local function tooltip(button)
-    local ring = button.wimMaxRoster
-    if not ring or not ring:IsVisible() then return end
+local function hideTooltip(button)
+    if button.wimMaxRosterTip and GameTooltip:IsOwned(button) then GameTooltip:Hide() end
+    button.wimMaxRosterTip = nil
+end
+
+local function tooltip(window, list, totals, total)
+    local button = window.widgets.chat_info
     GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-    GameTooltip:SetText(ring.window.widgets.from:GetText() or "")
-    local list = ring.members
+    GameTooltip:SetText(window.widgets.from:GetText() or "")
     if list and #list <= 5 then
         for _, member in ipairs(list) do
             if member.status ~= "online" then
@@ -74,46 +77,25 @@ local function tooltip(button)
                 GameTooltip:AddDoubleLine(member.name, labels[member.status], 1, 1, 1, unpack(color))
             end
         end
-        if ring.totals.online == #list then
+        if totals.online == #list then
             GameTooltip:AddLine(#list == 1 and "1 member online" or ("All %d members online"):format(#list), 1, 1, 1)
         end
     else
         for _, status in ipairs(list and order or guildOrder) do
             local color = addon.presenceColors[status]
-            local value = tostring(ring.totals[status])
+            local value = tostring(totals[status])
             if not list then
-                local onlinePercent = math.floor(100 * ring.totals.online / ring.total + 0.5)
+                local onlinePercent = math.floor(100 * totals.online / total + 0.5)
                 value = ("%s (%d%%)"):format(value, status == "online" and onlinePercent or 100 - onlinePercent)
             end
             GameTooltip:AddDoubleLine(labels[status], value, color[1], color[2], color[3], 1, 1, 1)
         end
     end
     GameTooltip:Show()
+    button.wimMaxRosterTip = true
 end
 
-local function refresh(window)
-    local button = window.widgets.chat_info
-    local ring = button.wimMaxRoster
-    local kind = window.chatType
-    local eligible = addon.SkinFamily() == "WIM Max" and window.type == "chat"
-        and ringOption[kind] and button:IsVisible()
-    visible[window] = eligible or nil
-    if not eligible or not addon.Option(ringOption[kind]) then
-        if ring then
-            ring:Hide()
-            if GameTooltip:IsOwned(button) then GameTooltip:Hide() end
-        end
-        return
-    end
-    if not ring then
-        ring = CreateFrame("Frame", nil, button)
-        ring:SetSize(36, 36)
-        ring:SetPoint("CENTER", window.widgets.class_icon)
-        ring:EnableMouse(false)
-        ring.window = window
-        ring.arcs = {}
-        button.wimMaxRoster = ring
-    end
+local function rosterSummary(kind)
     local list, total
     local totals = {online = 0, afk = 0, dnd = 0, offline = 0}
     if kind == "officer" then
@@ -148,7 +130,20 @@ local function refresh(window)
         total = #list
         for _, m in ipairs(list) do totals[m.status] = totals[m.status] + 1 end
     end
-    ring.members, ring.totals, ring.total = list, totals, total
+    return list, totals, total
+end
+
+local function drawRing(window, list, totals, total)
+    local button = window.widgets.chat_info
+    local ring = button.wimMaxRoster
+    if not ring then
+        ring = CreateFrame("Frame", nil, button)
+        ring:SetSize(36, 36)
+        ring:SetPoint("CENTER", window.widgets.class_icon)
+        ring:EnableMouse(false)
+        ring.arcs = {}
+        button.wimMaxRoster = ring
+    end
     local used, before, previous = 0, 0, 0
     local function segment(status, count)
         if count == 0 then return end
@@ -172,10 +167,31 @@ local function refresh(window)
         for _, status in ipairs(list and order or guildOrder) do segment(status, totals[status]) end
     end
     for i = used + 1, #ring.arcs do ring.arcs[i]:Hide() end
-    if list and kind ~= "battleground" then button:SetText(total) end
+    if list and window.chatType ~= "battleground" then button:SetText(total) end
     ring:SetShown(used > 0)
-    if GameTooltip:IsOwned(button) then
-        if used > 0 then tooltip(button) else GameTooltip:Hide() end
+end
+
+local function refresh(window)
+    local button = window.widgets.chat_info
+    local family = addon.SkinFamily()
+    local option = ringOption[window.chatType]
+    local eligible = family and option and window.type == "chat" and button:IsVisible()
+    local maxSkin = family == "WIM Max"
+    local showRing = eligible and maxSkin and addon.Option(option)
+    local showTip = eligible and button.wimMaxRosterHovered and (not maxSkin or showRing)
+    -- Native skins only need roster updates while the counter is hovered.
+    visible[window] = eligible and (maxSkin or showTip) or nil
+    if not showRing and button.wimMaxRoster then button.wimMaxRoster:Hide() end
+    if not showRing and not showTip then
+        hideTooltip(button)
+        return
+    end
+    local list, totals, total = rosterSummary(window.chatType)
+    if showRing then drawRing(window, list, totals, total) end
+    if showTip and total > 0 then
+        tooltip(window, list, totals, total)
+    else
+        hideTooltip(button)
     end
 end
 
@@ -183,21 +199,50 @@ function addon.RefreshRosterRings()
     for window in pairs(visible) do refresh(window) end
 end
 
+local function updateCounter(window)
+    local button = window.widgets.chat_info
+    local insets = button.wimMaxRosterInsets
+    if addon.SkinFamily() == "WIM Modern" and window.type == "chat" and ringOption[window.chatType] and button:IsVisible() then
+        -- Modern Compact inherits a 14-unit inset on each side of a 35-unit
+        -- portrait. Use the square inside the circle as the mouse target.
+        local icon = window.widgets.class_icon
+        local side = math.min(icon:GetWidth(), icon:GetHeight()) / math.sqrt(2)
+        local x = (button:GetWidth() - side) / 2
+        local y = (button:GetHeight() - side) / 2
+        insets = insets or {button:GetHitRectInsets()}
+        button.wimMaxRosterInsets = insets
+        button:SetHitRectInsets(math.min(insets[1], x), math.min(insets[2], x),
+            math.min(insets[3], y), math.min(insets[4], y))
+    elseif insets then
+        button:SetHitRectInsets(unpack(insets))
+        button.wimMaxRosterInsets = nil
+    end
+    refresh(window)
+end
+
 hooksecurefunc(WIM, "ApplySkinToWindow", function(window)
     local button = window.widgets.chat_info
     if not button then return end
     if not button.wimMaxRosterHooks then
         button.wimMaxRosterHooks = true
-        local function update() refresh(window) end
+        local function update() updateCounter(window) end
         button:HookScript("OnShow", update)
-        button:HookScript("OnHide", update)
+        button:HookScript("OnHide", function(self)
+            self.wimMaxRosterHovered = nil
+            update()
+        end)
         hooksecurefunc(button, "SetActive", update)
-        button:HookScript("OnEnter", tooltip)
+        button:HookScript("OnEnter", function(self)
+            self.wimMaxRosterHovered = true
+            refresh(window)
+        end)
         button:HookScript("OnLeave", function(self)
-            if self.wimMaxRoster and GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+            self.wimMaxRosterHovered = nil
+            hideTooltip(self)
+            if addon.SkinFamily() ~= "WIM Max" then visible[window] = nil end
         end)
     end
-    refresh(window)
+    updateCounter(window)
 end)
 
 local events = CreateFrame("Frame")

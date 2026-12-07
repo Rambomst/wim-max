@@ -4,23 +4,23 @@ WIM Max extends **WoW Instant Messenger (WIM)** on **WoW Forever**, giving you m
 
 **[Download](https://github.com/nicolafarina/wim-max/releases)** · [CurseForge](https://www.curseforge.com/wow/addons/wim-max) · [Release notes](https://github.com/nicolafarina/wim-max/blob/main/CHANGELOG.md)
 
-[![A conversation with Gillean Ghil in WIM Classic (left) and WIM Max (right).](media/screenshots/whisper.png)](media/screenshots/whisper.png)
+[![A conversation with Gillean Ghil in the Classic skin (left) and the Max skin (right).](media/screenshots/whisper.png)](media/screenshots/whisper.png)
 
 ## Unread messages and conversation history
 
 - **Jump to bottom.** Scroll up in a whisper and a button appears beside the scroll controls. Click it to return to the newest message. It can pulse when another whisper arrives.
 
-  [![The Jump to bottom button with its tooltip in Classic and Max.](media/screenshots/jump-to-bottom.png)](media/screenshots/jump-to-bottom.png)
+  [![The Jump to bottom button and its tooltip in the Classic skin and the Max skin.](media/screenshots/jump-to-bottom.png)](media/screenshots/jump-to-bottom.png)
 
 - **Unread count badge.** While you're scrolled up, a badge beside the button counts incoming whispers. Hover to see when the oldest unread message arrived, or click the badge itself to jump down. The count clears when you reach the bottom.
 
-  [![A badge counting one unread whisper, with the time of the oldest unread message in both skins.](media/screenshots/unread-badge.png)](media/screenshots/unread-badge.png)
+  [![The Classic skin and the Max skin each show one unread whisper and the time it arrived.](media/screenshots/unread-badge.png)](media/screenshots/unread-badge.png)
 
 - **Tab and window alerts.** When a background conversation has unread messages, its tab and title pulse. For whispers, you can also flash the window border when a message opens a window or arrives in an open, idle one. The two border alerts can be set independently.
 
   [![Gillean's inactive Classic tab with the unread highlight.](media/screenshots/unread-tab.png)](media/screenshots/unread-tab.png)
 
-  [![The illuminated top edge and portrait of a whisper window in Classic and Max.](media/screenshots/window-alert.png)](media/screenshots/window-alert.png)
+  [![The top edge and portrait of a whisper window light up in the Classic skin and the Max skin.](media/screenshots/window-alert.png)](media/screenshots/window-alert.png)
 
 - **Session dividers.** A date and time mark the start of each whisper session, including in restored WIM history. You can start a new session after a chosen period of inactivity.
 
@@ -30,7 +30,7 @@ WIM Max extends **WoW Instant Messenger (WIM)** on **WoW Forever**, giving you m
 
 - **Text box scroll indicators.** In single-line input, left and right arrows show which side of your draft extends beyond the box. In a scrolling multi-line box, up and down arrows show whether more lines are hidden above or below. This also works with WIM Modern's wrapped input.
 
-  [![Classic shows a left arrow for hidden text on one line. Max shows an up arrow for hidden lines in an expanded reply.](media/screenshots/input-scrolling.png)](media/screenshots/input-scrolling.png)
+  [![The Classic skin shows a left arrow for hidden text on one line. The Max skin shows an up arrow for hidden lines in a multi-line reply.](media/screenshots/input-scrolling.png)](media/screenshots/input-scrolling.png)
 
 - **Message length.** A color-coded meter shows the percentage of one whisper you've used. Hover for the exact byte count. When a reply needs more than one whisper, an estimate appears beside the meter.
 
@@ -64,7 +64,7 @@ WIM Max extends **WoW Instant Messenger (WIM)** on **WoW Forever**, giving you m
 
 - **Contact status.** See whether a character or Battle.net contact is online, away, busy or offline. Hover for details. The tooltip shows *Status unknown* if availability can't be confirmed. In a narrow window, hover over a shortened contact name to read it in full. The Invite shortcut is hidden or disabled when the contact is already in your group.
 
-  [![Gillean's portrait with the Online (WoW Forever) tooltip in both skins.](media/screenshots/contact-status.png)](media/screenshots/contact-status.png)
+  [![Gillean's portrait with the Online (WoW Forever) tooltip in the Classic skin and the Max skin.](media/screenshots/contact-status.png)](media/screenshots/contact-status.png)
 
   <!-- Screenshot: Shortened name with its full-name tooltip. -->
 
@@ -72,7 +72,7 @@ WIM Max extends **WoW Instant Messenger (WIM)** on **WoW Forever**, giving you m
 
 - **Party, raid and guild tooltips.** Hover over the member count in Party, Raid or Instance chat. For groups of up to five, the tooltip names anyone away, busy or offline. Larger groups show totals by status. Guild and Officer chat show online and offline counts and percentages.
 
-  [![The guild member count in both skins, with 3 online and 10 offline.](media/screenshots/guild-tooltip.png)](media/screenshots/guild-tooltip.png)
+  [![The Classic skin and the Max skin show the same guild count, with 3 members online and 10 offline.](media/screenshots/guild-tooltip.png)](media/screenshots/guild-tooltip.png)
 
   <!-- Screenshot: Party or raid member status tooltip. -->
 

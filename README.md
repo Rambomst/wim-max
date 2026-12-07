@@ -1,4 +1,4 @@
-# <img src="media/wim-max.png" width="46" alt=""> WIM Max
+# <img src="media/wim-max.png" width="46" align="absmiddle" alt=""> WIM Max
 
 WIM Max extends **WoW Instant Messenger (WIM)** on **WoW Forever**, giving you more control over how your chat windows look and behave. Use it with your preferred WIM skin or try the included **Max skin**.
 
@@ -116,15 +116,8 @@ Use `/wimmax whatsnew` to browse release notes by version and date. **General** 
 
 WIM manages your conversations and tab groups. To group whispers, open **WIM → Windows → Tab Groups**. To open party or guild chats as windows, use **WIM → Conversations → Sources**. WIM Max stores its own preferences separately.
 
-## Feedback and development
+## Feedback
 
 When reporting an issue, include the WIM version, active skin and steps to reproduce the issue. A screenshot or the first Lua error helps. [Report an issue](https://github.com/nicolafarina/wim-max/issues)
-
-<details>
-<summary>Build the installation ZIP from source</summary>
-
-Run `./Build-Release.ps1` in PowerShell from the repository root. The script refreshes the release notes from `CHANGELOG.md` and writes the installation ZIP to `dist/`. Use `-OutputDirectory` to choose another folder.
-
-</details>
 
 WIM Max is an independent addon by **Nicola Farina (Angor)**. Thanks to the WIM team for WoW Instant Messenger.
